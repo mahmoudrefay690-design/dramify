@@ -11,6 +11,8 @@ process.env.MEDIA_DIR = path.join(dir, 'media');
 process.env.DRAMIFY_SECRET = process.env.DRAMIFY_SECRET || crypto.randomBytes(32).toString('hex');
 process.env.SEED_DEMO = '0';
 process.env.REQUIRE_VERIFIED_EMAIL = '0';
+process.env.GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || 'test-client.apps.googleusercontent.com';
+process.env.OWNER_EMAILS = process.env.OWNER_EMAILS || 'owner@example.com';
 
 export async function fresh() {
   const { db, now } = await import('../src/db.js');

@@ -24,7 +24,9 @@ export function createApp() {
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('X-Frame-Options', 'DENY');
+    // Clickjacking protection without blocking the Workik Preview frame:
+    // only this origin and the preview hosts may embed the app.
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'self' https://*.daytonaproxy01.net https://*.workik.com");
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     next();
   });
@@ -42,6 +44,7 @@ export function createApp() {
 
   app.get('/api/health', (_req, res) => res.json({ ok: true, time: Date.now(), paymentMode: config.paymentMode }));
   app.get('/api/faq', (_req, res) => res.json({ items: FAQ }));
+  app.get('/api/config', (_req, res) => res.json({ googleClientId: config.googleClientId || null }));
 
   // Development only: lets a tester read verification and reset emails (no mail provider locally).
   if (!config.isProd) {

@@ -6,6 +6,7 @@ import { db, now } from '../db.js';
 import { badRequest, HttpError } from '../errors.js';
 import { audit } from '../services/audit.js';
 import { config } from '../config.js';
+import { signInWithGoogle } from '../services/google-auth.js';
 
 const r = Router();
 const loginLimit = rateLimit({ name: 'login', windowMs: 15 * 60_000, max: 20 });
@@ -25,6 +26,12 @@ r.post('/login', loginLimit, asyncHandler((req, res) => {
   const { email, password } = req.body || {};
   if (!email || !password) throw badRequest('Email and password are required');
   res.json(auth.login({ email, password, userAgent: req.get('user-agent') }));
+}));
+
+r.post('/google', loginLimit, asyncHandler(async (req, res) => {
+  const { credential } = req.body || {};
+  if (!credential) throw badRequest('Google credential is required');
+  res.json(await signInWithGoogle({ credential, userAgent: req.get('user-agent'), ip: req.ip }));
 }));
 
 r.post('/logout', asyncHandler((req, res) => {

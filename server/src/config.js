@@ -32,6 +32,10 @@ export const config = {
   requireVerifiedEmail: process.env.REQUIRE_VERIFIED_EMAIL !== '0',
   seedDemo: process.env.SEED_DEMO !== '0',
   maxVideoBytes: 500 * 1024 * 1024,
+  // Google sign-in: only the OAuth client ID is needed (no client secret for ID-token sign-in).
+  googleClientId: (process.env.GOOGLE_CLIENT_ID || '').trim(),
+  // Owner accounts: Google emails that become super_admin when they sign in with Google.
+  ownerEmails: (process.env.OWNER_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
 };
 
 if (config.paymentMode === 'sandbox' && isProd) {

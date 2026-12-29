@@ -4,6 +4,13 @@ import { useAuth } from '../lib/auth.jsx';
 import { api, ApiError } from '../api/client.js';
 import { BrandMark } from '../components/Icon.jsx';
 import { useToast } from '../lib/toast.jsx';
+import { GoogleSignIn } from '../components/GoogleSignIn.jsx';
+
+const useGoogleClientId = () => {
+  const [id, setId] = useState(null);
+  useEffect(() => { api('/config').then((c) => setId(c.googleClientId)).catch(() => setId(null)); }, []);
+  return id;
+};
 
 function AuthFrame({ title, subtitle, children, footer }) {
   return (
@@ -20,7 +27,8 @@ function AuthFrame({ title, subtitle, children, footer }) {
 }
 
 export function Login() {
-  const { signIn } = useAuth();
+  const { signIn, setUser } = useAuth();
+  const googleId = useGoogleClientId();
   const nav = useNavigate();
   const loc = useLocation();
   const [email, setEmail] = useState('');
@@ -43,6 +51,12 @@ export function Login() {
         <Link to="/forgot-password" className="small" style={{ color: 'var(--gold-2)' }}>Forgot password?</Link>
         <span className="small muted">New here? <Link to="/register" style={{ color: 'var(--gold-2)' }}>Create an account</Link></span>
       </>}>
+      {googleId && <>
+        <GoogleSignIn clientId={googleId}
+          onSuccess={(d) => { setUser(d.user); nav(loc.state?.from || '/', { replace: true }); }}
+          onError={(m) => setErr(m)} />
+        <div className="auth-divider">or</div>
+      </>}
       <form onSubmit={submit} noValidate>
         {err && <div className="error" role="alert">{err}</div>}
         <div className="field"><label htmlFor="em">Email</label>

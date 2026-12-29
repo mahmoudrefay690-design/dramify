@@ -4,13 +4,15 @@
   "private": true,
   "type": "module",
   "description": "Dramify - short-form drama streaming platform (API + web + admin)",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "media:generate": "node server/scripts/generate-media.mjs",
     "seed": "node server/src/seed.js",
     "start": "node server/src/server.js",
     "dev:api": "node --watch server/src/server.js",
-    "test": "node --test server/tests/wheel.test.js server/tests/security.test.js",
+    "test": "node --test --import ./server/tests/env.js server/tests/wheel.test.js server/tests/security.test.js server/tests/google.test.js",
     "build:web": "npm --prefix web run build",
     "build": "npm run build:web"
   },
