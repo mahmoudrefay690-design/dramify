@@ -1,0 +1,8 @@
+node_modules/
+web/node_modules/
+web/dist/
+data/
+media/videos/
+media/images/
+*.log
+.env

@@ -1,0 +1,20 @@
+{
+  "name": "dramify",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dramify - short-form drama streaming platform (API + web + admin)",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "media:generate": "node server/scripts/generate-media.mjs",
+    "seed": "node server/src/seed.js",
+    "start": "node server/src/server.js",
+    "dev:api": "node --watch server/src/server.js",
+    "test": "node --test server/tests/wheel.test.js server/tests/security.test.js",
+    "build:web": "npm --prefix web run build",
+    "build": "npm run build:web"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
