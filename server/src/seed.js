@@ -101,6 +101,27 @@ export function seed() {
         VALUES (?,?,?,?,?,?,?,?)`).run(id, email, hashPassword(pw), name, role, t, t, t);
       ensureWallet(db.prepare('SELECT id FROM users WHERE email=?').get(email).id);
     }
+
+    // Owner account: created only from environment variables, never from code.
+    // OWNER_EMAIL = your sign-in email, OWNER_PASSWORD = a strong password (min 8 chars, letter + number).
+    const ownerEmail = (process.env.OWNER_EMAIL || '').trim().toLowerCase();
+    const ownerPw = process.env.OWNER_PASSWORD || '';
+    if (ownerEmail) {
+      if (ownerPw.length < 8 || !/[A-Za-z]/.test(ownerPw) || !/\d/.test(ownerPw)) {
+        throw new Error('OWNER_PASSWORD must be at least 8 characters with a letter and a number');
+      }
+      const existing = db.prepare('SELECT id FROM users WHERE email=?').get(ownerEmail);
+      if (existing) {
+        db.prepare("UPDATE users SET role='super_admin', status='active', email_verified_at=COALESCE(email_verified_at, ?), updated_at=? WHERE id=?")
+          .run(t, t, existing.id);
+      } else {
+        const id = crypto.randomUUID();
+        db.prepare(`INSERT INTO users (id, email, password_hash, display_name, role, email_verified_at, created_at, updated_at)
+          VALUES (?,?,?,?,?,?,?,?)`).run(id, ownerEmail, hashPassword(ownerPw), 'Owner', 'super_admin', t, t, t);
+        ensureWallet(id);
+      }
+      console.log(`Owner account ready: ${ownerEmail}`);
+    }
   });
   console.log('Seed complete. Demo logins use password from DEMO_ADMIN_PASSWORD (default: Dramify2026!). Change it in production.');
 }

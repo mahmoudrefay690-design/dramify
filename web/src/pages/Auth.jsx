@@ -42,7 +42,9 @@ export function Login() {
       await signIn(email, password);
       nav(loc.state?.from || '/', { replace: true });
     } catch (ex) {
-      setErr(ex.code === 'EMAIL_NOT_VERIFIED' ? 'Please verify your email first. Check your inbox.' : ex.message);
+      setErr(ex.code === 'EMAIL_NOT_VERIFIED'
+        ? 'Your email isn\'t verified yet. Open the verification link we sent you, then sign in again.'
+        : ex.message);
     } finally { setBusy(false); }
   };
   return (
