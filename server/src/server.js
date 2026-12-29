@@ -1,9 +1,10 @@
 import { config } from './config.js';
 import { createApp } from './app.js';
 import { db } from './db.js';
-import { seed } from './seed.js';
+import { seed, ensureOwner } from './seed.js';
 
 if (config.seedDemo && db.prepare('SELECT COUNT(*) c FROM series').get().c === 0) seed();
+if (ensureOwner()) console.log(`Owner account ready: ${process.env.OWNER_EMAIL}`);
 
 const app = createApp();
 const server = app.listen(config.port, () => {
